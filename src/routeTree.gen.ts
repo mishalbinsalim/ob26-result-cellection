@@ -11,10 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CertificateRouteImport } from './routes/certificate'
-import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as FormRouteImport } from './routes/form'
 import { Route as GalleryRouteImport } from './routes/gallery'
-import { Route as LoginRouteImport } from './routes/login'
 import { Route as ApiUploadResultCardRouteImport } from './routes/api/upload-result-card'
 
 const IndexRoute = IndexRouteImport.update({
@@ -27,11 +25,6 @@ const CertificateRoute = CertificateRouteImport.update({
   path: '/certificate',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DashboardRoute = DashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const FormRoute = FormRouteImport.update({
   id: '/form',
   path: '/form',
@@ -40,11 +33,6 @@ const FormRoute = FormRouteImport.update({
 const GalleryRoute = GalleryRouteImport.update({
   id: '/gallery',
   path: '/gallery',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiUploadResultCardRoute = ApiUploadResultCardRouteImport.update({
@@ -56,68 +44,45 @@ const ApiUploadResultCardRoute = ApiUploadResultCardRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/certificate': typeof CertificateRoute
-  '/dashboard': typeof DashboardRoute
   '/form': typeof FormRoute
   '/gallery': typeof GalleryRoute
-  '/login': typeof LoginRoute
   '/api/upload-result-card': typeof ApiUploadResultCardRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/certificate': typeof CertificateRoute
-  '/dashboard': typeof DashboardRoute
   '/form': typeof FormRoute
   '/gallery': typeof GalleryRoute
-  '/login': typeof LoginRoute
   '/api/upload-result-card': typeof ApiUploadResultCardRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/certificate': typeof CertificateRoute
-  '/dashboard': typeof DashboardRoute
   '/form': typeof FormRoute
   '/gallery': typeof GalleryRoute
-  '/login': typeof LoginRoute
   '/api/upload-result-card': typeof ApiUploadResultCardRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/'
-    | '/certificate'
-    | '/dashboard'
-    | '/form'
-    | '/gallery'
-    | '/login'
-    | '/api/upload-result-card'
+    '/' | '/certificate' | '/form' | '/gallery' | '/api/upload-result-card'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/certificate'
-    | '/dashboard'
-    | '/form'
-    | '/gallery'
-    | '/login'
-    | '/api/upload-result-card'
+  to: '/' | '/certificate' | '/form' | '/gallery' | '/api/upload-result-card'
   id:
     | '__root__'
     | '/'
     | '/certificate'
-    | '/dashboard'
     | '/form'
     | '/gallery'
-    | '/login'
     | '/api/upload-result-card'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CertificateRoute: typeof CertificateRoute
-  DashboardRoute: typeof DashboardRoute
   FormRoute: typeof FormRoute
   GalleryRoute: typeof GalleryRoute
-  LoginRoute: typeof LoginRoute
   ApiUploadResultCardRoute: typeof ApiUploadResultCardRoute
 }
 
@@ -137,13 +102,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CertificateRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/dashboard': {
-      id: '/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof DashboardRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/form': {
       id: '/form'
       path: '/form'
@@ -156,13 +114,6 @@ declare module '@tanstack/react-router' {
       path: '/gallery'
       fullPath: '/gallery'
       preLoaderRoute: typeof GalleryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/upload-result-card': {
@@ -178,10 +129,8 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CertificateRoute: CertificateRoute,
-  DashboardRoute: DashboardRoute,
   FormRoute: FormRoute,
   GalleryRoute: GalleryRoute,
-  LoginRoute: LoginRoute,
   ApiUploadResultCardRoute: ApiUploadResultCardRoute,
 }
 export const routeTree = rootRouteImport

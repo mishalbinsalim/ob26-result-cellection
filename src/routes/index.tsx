@@ -10,7 +10,6 @@ import {
   Share2,
   TrendingUp,
   ShieldCheck,
-  Lock,
   FileText,
   Pencil,
   Facebook,
@@ -20,13 +19,13 @@ import {
   Images,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { LoginButton } from "@tenminuteschool/auth-react";
-import type { AuthResponse } from "@tenminuteschool/auth-react";
+import { useNavigate } from "@tanstack/react-router";
+import { Toaster } from "sonner";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Logo } from "@/components/Logo";
-import { auth, CLIENT_ID, isAuthConfigured, notifyAuthChange } from "@/lib/auth";
-import { useNavigate } from "@tanstack/react-router";
-import { Toaster, toast } from "sonner";
+import { CtaButton, TenmsLoginButton } from "@/components/TenmsLoginButton";
+import { useAuthUser } from "@/lib/auth";
+import { fetchSubmissionByUserFn } from "@/lib/d1.functions";
 import trophy from "@/assets/trophy-books.png";
 
 export const Route = createFileRoute("/")({
@@ -105,69 +104,86 @@ const BENEFITS = [
   },
 ];
 
+type UserSubmission = {
+  certificate_name: string;
+  school_name: string;
+  exam_name: string;
+  class_name: string | null;
+  class_position: number;
+  total_marks: number;
+};
+
 function HomeLoginButton({ className = "" }: { className?: string }) {
   const navigate = useNavigate();
-  const [loggedIn, setLoggedIn] = useState(false);
+  const { user, ready } = useAuthUser();
+  const [submission, setSubmission] = useState<UserSubmission | null | undefined>(
+    undefined,
+  );
 
   useEffect(() => {
-    setLoggedIn(auth.isLoggedIn());
-  }, []);
+    if (!ready) return;
+    if (!user?.sub) {
+      setSubmission(null);
+      return;
+    }
 
-  async function handleSuccess(response: AuthResponse) {
-    await auth.handleLoginSuccess(response);
-    notifyAuthChange();
-    navigate({ to: "/dashboard" });
+    let cancelled = false;
+    setSubmission(undefined);
+    fetchSubmissionByUserFn({ data: { external_user_id: user.sub } })
+      .then((row) => {
+        if (cancelled) return;
+        setSubmission(row ?? null);
+      })
+      .catch(() => {
+        if (!cancelled) setSubmission(null);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, user?.sub]);
+
+  if (!ready || (user && submission === undefined)) {
+    return <CtaButton className={className} label="লোড হচ্ছে..." disabled />;
   }
 
-  if (loggedIn) {
+  if (user && submission) {
     return (
-      <button
-        type="button"
-        onClick={() => navigate({ to: "/dashboard" })}
-        className={`bn inline-flex items-center gap-3 rounded-full bg-brand-red px-7 py-4 text-base font-semibold text-primary-foreground transition hover:bg-brand-red-deep cursor-pointer ${className}`}
-      >
-        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-background">
-          <Logo variant="icon-color" height={18} />
-        </span>
-        Go to Dashboard
-      </button>
+      <CtaButton
+        className={className}
+        label="নিজের সার্টিফিকেট দেখো"
+        onClick={() =>
+          navigate({
+            to: "/certificate",
+            search: {
+              name: submission.certificate_name,
+              school: submission.school_name,
+              exam: submission.exam_name,
+              position: submission.class_position,
+              marks: String(submission.total_marks),
+              cls: submission.class_name ?? undefined,
+            },
+          })
+        }
+      />
     );
   }
 
-  if (!isAuthConfigured()) {
+  if (user) {
     return (
-      <button
-        type="button"
-        onClick={() => navigate({ to: "/login" })}
-        className={`bn inline-flex items-center gap-3 rounded-full bg-brand-red px-7 py-4 text-base font-semibold text-primary-foreground transition hover:bg-brand-red-deep cursor-pointer ${className}`}
-      >
-        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-background">
-          <Logo variant="icon-color" height={18} />
-        </span>
-        Login with 10 Minute School
-      </button>
+      <CtaButton
+        className={className}
+        label="ফর্ম ফিলাপ করো"
+        onClick={() => navigate({ to: "/form" })}
+      />
     );
   }
 
   return (
-    <LoginButton
-      clientId={CLIENT_ID}
+    <TenmsLoginButton
       className={className}
-      text="Login with 10 Minute School"
-      onSuccess={handleSuccess}
-      onError={(err) =>
-        toast.error(err instanceof Error ? err.message : "লগইন সম্পন্ন হয়নি।")
-      }
+      onSuccess={() => navigate({ to: "/form" })}
     />
-  );
-}
-
-function SecureNote() {
-  return (
-    <p className="bn mt-3 flex items-center gap-2 text-sm text-text-3">
-      <Lock className="h-4 w-4" aria-hidden />
-      নিরাপদ ও সুরক্ষিত লগইন
-    </p>
   );
 }
 
@@ -226,7 +242,6 @@ function Home() {
                     Certificate Gallery
                   </Link>
                 </div>
-                <SecureNote />
               </div>
             </div>
 
@@ -318,7 +333,6 @@ function Home() {
           </div>
           <div className="text-center">
             <HomeLoginButton />
-            <SecureNote />
           </div>
         </div>
       </section>

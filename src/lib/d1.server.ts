@@ -54,9 +54,17 @@ const memoryStore: ResultSubmission[] = [
 ];
 
 function getD1Config() {
-  const accountId = (process.env["CLOUDFLARE_ACCOUNT_ID"] || process.env["VITE_CLOUDFLARE_ACCOUNT_ID"])?.trim();
-  const databaseId = (process.env["CLOUDFLARE_D1_DATABASE_ID"] || process.env["D1_DATABASE_ID"] || process.env["VITE_D1_DATABASE_ID"])?.trim();
-  const apiToken = (process.env["CLOUDFLARE_API_TOKEN"] || process.env["VITE_CLOUDFLARE_API_TOKEN"])?.trim();
+  const accountId = (
+    process.env["CLOUDFLARE_ACCOUNT_ID"] || process.env["VITE_CLOUDFLARE_ACCOUNT_ID"]
+  )?.trim();
+  const databaseId = (
+    process.env["CLOUDFLARE_D1_DATABASE_ID"] ||
+    process.env["D1_DATABASE_ID"] ||
+    process.env["VITE_D1_DATABASE_ID"]
+  )?.trim();
+  const apiToken = (
+    process.env["CLOUDFLARE_API_TOKEN"] || process.env["VITE_CLOUDFLARE_API_TOKEN"]
+  )?.trim();
 
   if (accountId && databaseId && apiToken) {
     return { accountId, databaseId, apiToken };
@@ -73,7 +81,7 @@ async function queryD1RestApi<T>(sql: string, params: any[] = []): Promise<T[]> 
   const res = await fetch(url, {
     method: "POST",
     headers: {
-      "Authorization": `Bearer ${cfg.apiToken}`,
+      Authorization: `Bearer ${cfg.apiToken}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ sql, params }),
@@ -85,7 +93,7 @@ async function queryD1RestApi<T>(sql: string, params: any[] = []): Promise<T[]> 
     throw new Error(`Cloudflare D1 REST API query failed: ${res.status}`);
   }
 
-  const json = await res.json() as {
+  const json = (await res.json()) as {
     success: boolean;
     result?: Array<{ results?: T[] }>;
     errors?: Array<{ message: string }>;
@@ -100,12 +108,16 @@ async function queryD1RestApi<T>(sql: string, params: any[] = []): Promise<T[]> 
 }
 
 /** Get list of result submissions from D1 */
-export async function getResultSubmissions(limit = 300, cloudflareEnv?: any): Promise<ResultSubmission[]> {
-  // 1. Check Cloudflare Edge Binding (env.DB)
+export async function getResultSubmissions(
+  limit = 300,
+  cloudflareEnv?: any,
+): Promise<ResultSubmission[]> {
   const db = cloudflareEnv?.DB ?? (process.env as any)?.DB;
   if (db && typeof db.prepare === "function") {
     try {
-      const stmt = db.prepare("SELECT * FROM result_submissions ORDER BY created_at DESC LIMIT ?").bind(limit);
+      const stmt = db
+        .prepare("SELECT * FROM result_submissions ORDER BY created_at DESC LIMIT ?")
+        .bind(limit);
       const { results } = await stmt.all();
       return (results || []) as ResultSubmission[];
     } catch (err) {
@@ -113,7 +125,6 @@ export async function getResultSubmissions(limit = 300, cloudflareEnv?: any): Pr
     }
   }
 
-  // 2. Check Cloudflare D1 REST API
   if (getD1Config()) {
     try {
       const sql = "SELECT * FROM result_submissions ORDER BY created_at DESC LIMIT ?";
@@ -123,8 +134,44 @@ export async function getResultSubmissions(limit = 300, cloudflareEnv?: any): Pr
     }
   }
 
-  // 3. Fallback to memory store during dev
   return memoryStore;
+}
+
+/** Find one submission by 10MS user id (uses existing external_user_id column). */
+export async function getSubmissionByExternalUserId(
+  externalUserId: string,
+  cloudflareEnv?: any,
+): Promise<ResultSubmission | null> {
+  if (!externalUserId) return null;
+
+  const db = cloudflareEnv?.DB ?? (process.env as any)?.DB;
+  if (db && typeof db.prepare === "function") {
+    try {
+      const stmt = db
+        .prepare(
+          "SELECT * FROM result_submissions WHERE external_user_id = ? ORDER BY created_at DESC LIMIT 1",
+        )
+        .bind(externalUserId);
+      const row = await stmt.first();
+      return (row as ResultSubmission | null) ?? null;
+    } catch (err) {
+      console.error("[D1 Native Binding Lookup Error]", err);
+    }
+  }
+
+  if (getD1Config()) {
+    try {
+      const rows = await queryD1RestApi<ResultSubmission>(
+        "SELECT * FROM result_submissions WHERE external_user_id = ? ORDER BY created_at DESC LIMIT 1",
+        [externalUserId],
+      );
+      return rows[0] ?? null;
+    } catch (err) {
+      console.error("[D1 REST API Lookup Error]", err);
+    }
+  }
+
+  return memoryStore.find((r) => r.external_user_id === externalUserId) ?? null;
 }
 
 /** Insert a new result submission into D1 */
@@ -152,7 +199,6 @@ export async function insertResultSubmission(
     external_user_id: data.external_user_id ?? null,
   };
 
-  // 1. Check Cloudflare Edge Binding (env.DB)
   const db = cloudflareEnv?.DB ?? (process.env as any)?.DB;
   if (db && typeof db.prepare === "function") {
     try {
@@ -163,18 +209,31 @@ export async function insertResultSubmission(
           class_position, result_card_url, student_phone, student_email, external_user_id
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `;
-      await db.prepare(sql).bind(
-        record.id, record.created_at, record.certificate_name, record.class_name, record.school_name,
-        record.preparation_type, record.exam_name, record.total_marks, record.exam_total_marks,
-        record.class_position, record.result_card_url, record.student_phone, record.student_email, record.external_user_id
-      ).run();
+      await db
+        .prepare(sql)
+        .bind(
+          record.id,
+          record.created_at,
+          record.certificate_name,
+          record.class_name,
+          record.school_name,
+          record.preparation_type,
+          record.exam_name,
+          record.total_marks,
+          record.exam_total_marks,
+          record.class_position,
+          record.result_card_url,
+          record.student_phone,
+          record.student_email,
+          record.external_user_id,
+        )
+        .run();
       return record;
     } catch (err) {
       console.error("[D1 Native Binding Insert Error]", err);
     }
   }
 
-  // 2. Check Cloudflare D1 REST API
   if (getD1Config()) {
     try {
       const sql = `
@@ -185,9 +244,20 @@ export async function insertResultSubmission(
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `;
       await queryD1RestApi(sql, [
-        record.id, record.created_at, record.certificate_name, record.class_name, record.school_name,
-        record.preparation_type, record.exam_name, record.total_marks, record.exam_total_marks,
-        record.class_position, record.result_card_url, record.student_phone, record.student_email, record.external_user_id
+        record.id,
+        record.created_at,
+        record.certificate_name,
+        record.class_name,
+        record.school_name,
+        record.preparation_type,
+        record.exam_name,
+        record.total_marks,
+        record.exam_total_marks,
+        record.class_position,
+        record.result_card_url,
+        record.student_phone,
+        record.student_email,
+        record.external_user_id,
       ]);
       return record;
     } catch (err) {
@@ -195,7 +265,6 @@ export async function insertResultSubmission(
     }
   }
 
-  // 3. Fallback to memory store during dev
   memoryStore.unshift(record);
   return record;
 }

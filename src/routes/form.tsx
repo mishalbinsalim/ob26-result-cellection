@@ -2,14 +2,12 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Toaster, toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
-import { LoginButton } from "@tenminuteschool/auth-react";
-import type { AuthResponse } from "@tenminuteschool/auth-react";
 import { SiteHeader } from "@/components/SiteHeader";
-import { auth, CLIENT_ID, isAuthConfigured, notifyAuthChange, useAuthUser } from "@/lib/auth";
+import { TenmsLoginButton } from "@/components/TenmsLoginButton";
+import { isAuthConfigured, useAuthUser } from "@/lib/auth";
 import { compressImage } from "@/lib/image-compress";
 import { getResultCardUploadUrl } from "@/lib/r2-upload.functions";
-import { submitResultFn } from "@/lib/d1.functions";
+import { fetchSubmissionByUserFn, submitResultFn } from "@/lib/d1.functions";
 
 export const Route = createFileRoute("/form")({
   head: () => ({
@@ -111,18 +109,27 @@ function FormPage() {
   useEffect(() => {
     if (!user?.sub) {
       setExisting(null);
+      setChecking(false);
       return;
     }
     setChecking(true);
-    supabase
-      .from("result_submissions")
-      .select("certificate_name,school_name,exam_name,class_name,class_position,total_marks")
-      .eq("external_user_id", user.sub)
-      .limit(1)
-      .then(({ data }) => {
-        setExisting(data?.[0] ?? null);
-        setChecking(false);
-      });
+    fetchSubmissionByUserFn({ data: { external_user_id: user.sub } })
+      .then((row) => {
+        if (!row) {
+          setExisting(null);
+          return;
+        }
+        setExisting({
+          certificate_name: row.certificate_name,
+          school_name: row.school_name,
+          exam_name: row.exam_name,
+          class_name: row.class_name,
+          class_position: row.class_position,
+          total_marks: row.total_marks,
+        });
+      })
+      .catch(() => setExisting(null))
+      .finally(() => setChecking(false));
   }, [user?.sub]);
 
   async function handleSubmit(event: React.FormEvent) {
@@ -481,11 +488,6 @@ function AlreadyGenerated({
 }
 
 function LoginGate() {
-  async function handleSuccess(response: AuthResponse) {
-    await auth.handleLoginSuccess(response);
-    notifyAuthChange();
-  }
-
   return (
     <section className="mx-auto max-w-md px-6 py-20 text-center">
       <h1 className="bn text-2xl font-bold">ফর্ম পূরণ করতে লগইন করো</h1>
@@ -493,14 +495,7 @@ function LoginGate() {
         তোমার তথ্য সংরক্ষণ করতে 10 Minute School অ্যাকাউন্ট দিয়ে লগইন করো।
       </p>
       <div className="mt-7 flex justify-center">
-        <LoginButton
-          clientId={CLIENT_ID}
-          text="Login with 10 Minute School"
-          onSuccess={handleSuccess}
-          onError={(err) =>
-            toast.error(err instanceof Error ? err.message : "লগইন সম্পন্ন হয়নি।")
-          }
-        />
+        <TenmsLoginButton />
       </div>
     </section>
   );
