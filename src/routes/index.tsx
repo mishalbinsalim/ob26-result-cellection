@@ -19,10 +19,12 @@ import {
   Linkedin,
   Images,
 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { LoginButton } from "@tenminuteschool/auth-react";
+import type { AuthResponse } from "@tenminuteschool/auth-react";
 import { SiteHeader } from "@/components/SiteHeader";
-import { Certificate } from "@/components/Certificate";
 import { Logo } from "@/components/Logo";
-import { isTenmsAuthConfigured, loginWithTenms, useTenmsUser } from "@/lib/tenms-auth";
+import { auth, CLIENT_ID, isAuthConfigured, notifyAuthChange } from "@/lib/auth";
 import { useNavigate } from "@tanstack/react-router";
 import { Toaster, toast } from "sonner";
 import trophy from "@/assets/trophy-books.png";
@@ -103,34 +105,60 @@ const BENEFITS = [
   },
 ];
 
-function LoginButton({ className = "" }: { className?: string }) {
+function HomeLoginButton({ className = "" }: { className?: string }) {
   const navigate = useNavigate();
-  const { user } = useTenmsUser();
+  const [loggedIn, setLoggedIn] = useState(false);
 
-  async function handleLogin() {
-    if (user || !isTenmsAuthConfigured()) {
-      navigate({ to: "/form" });
-      return;
-    }
-    try {
-      await loginWithTenms();
-      navigate({ to: "/form" });
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "লগইন সম্পন্ন হয়নি।");
-    }
+  useEffect(() => {
+    setLoggedIn(auth.isLoggedIn());
+  }, []);
+
+  async function handleSuccess(response: AuthResponse) {
+    await auth.handleLoginSuccess(response);
+    notifyAuthChange();
+    navigate({ to: "/dashboard" });
+  }
+
+  if (loggedIn) {
+    return (
+      <button
+        type="button"
+        onClick={() => navigate({ to: "/dashboard" })}
+        className={`bn inline-flex items-center gap-3 rounded-full bg-brand-red px-7 py-4 text-base font-semibold text-primary-foreground transition hover:bg-brand-red-deep cursor-pointer ${className}`}
+      >
+        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-background">
+          <Logo variant="icon-color" height={18} />
+        </span>
+        Go to Dashboard
+      </button>
+    );
+  }
+
+  if (!isAuthConfigured()) {
+    return (
+      <button
+        type="button"
+        onClick={() => navigate({ to: "/login" })}
+        className={`bn inline-flex items-center gap-3 rounded-full bg-brand-red px-7 py-4 text-base font-semibold text-primary-foreground transition hover:bg-brand-red-deep cursor-pointer ${className}`}
+      >
+        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-background">
+          <Logo variant="icon-color" height={18} />
+        </span>
+        Login with 10 Minute School
+      </button>
+    );
   }
 
   return (
-    <button
-      type="button"
-      onClick={handleLogin}
-      className={`bn inline-flex items-center gap-3 rounded-full bg-brand-red px-7 py-4 text-base font-semibold text-primary-foreground transition hover:bg-brand-red-deep cursor-pointer ${className}`}
-    >
-      <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-background">
-        <Logo variant="icon-color" height={18} />
-      </span>
-      Login with 10 Minute School
-    </button>
+    <LoginButton
+      clientId={CLIENT_ID}
+      className={className}
+      text="Login with 10 Minute School"
+      onSuccess={handleSuccess}
+      onError={(err) =>
+        toast.error(err instanceof Error ? err.message : "লগইন সম্পন্ন হয়নি।")
+      }
+    />
   );
 }
 
@@ -189,7 +217,7 @@ function Home() {
 
               <div className="mt-8">
                 <div className="flex flex-wrap items-center gap-4">
-                  <LoginButton />
+                  <HomeLoginButton />
                   <Link
                     to="/gallery"
                     className="inline-flex items-center gap-2 rounded-full bg-[#1CAB55] px-6 py-4 text-base font-bold text-white shadow-sm transition-all duration-200 hover:bg-[#17994B] hover:shadow-md cursor-pointer"
@@ -289,7 +317,7 @@ function Home() {
             </p>
           </div>
           <div className="text-center">
-            <LoginButton />
+            <HomeLoginButton />
             <SecureNote />
           </div>
         </div>

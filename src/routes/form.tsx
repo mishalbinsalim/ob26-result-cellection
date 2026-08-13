@@ -3,12 +3,13 @@ import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Toaster, toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { LoginButton } from "@tenminuteschool/auth-react";
+import type { AuthResponse } from "@tenminuteschool/auth-react";
 import { SiteHeader } from "@/components/SiteHeader";
-import { isTenmsAuthConfigured, loginWithTenms, useTenmsUser } from "@/lib/tenms-auth";
+import { auth, CLIENT_ID, isAuthConfigured, notifyAuthChange, useAuthUser } from "@/lib/auth";
 import { compressImage } from "@/lib/image-compress";
 import { getResultCardUploadUrl } from "@/lib/r2-upload.functions";
 import { submitResultFn } from "@/lib/d1.functions";
-import { Logo } from "@/components/Logo";
 
 export const Route = createFileRoute("/form")({
   head: () => ({
@@ -43,7 +44,7 @@ const fieldClass =
 
 function FormPage() {
   const navigate = useNavigate();
-  const { user, ready } = useTenmsUser();
+  const { user, ready } = useAuthUser();
   const [existing, setExisting] = useState<{
     certificate_name: string;
     school_name: string;
@@ -108,7 +109,7 @@ function FormPage() {
   const onlyEnglish = (value: string) => /^[A-Za-z0-9 .,'&()-]*$/.test(value);
 
   useEffect(() => {
-    if (!user?.id) {
+    if (!user?.sub) {
       setExisting(null);
       return;
     }
@@ -116,13 +117,13 @@ function FormPage() {
     supabase
       .from("result_submissions")
       .select("certificate_name,school_name,exam_name,class_name,class_position,total_marks")
-      .eq("external_user_id", user.id)
+      .eq("external_user_id", user.sub)
       .limit(1)
       .then(({ data }) => {
         setExisting(data?.[0] ?? null);
         setChecking(false);
       });
-  }, [user?.id]);
+  }, [user?.sub]);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -195,7 +196,7 @@ function FormPage() {
           result_card_url: path,
           student_phone: user?.phone ?? null,
           student_email: user?.email ?? null,
-          external_user_id: user?.id ?? null,
+          external_user_id: user?.sub ?? null,
         },
       });
     } catch (err) {
@@ -223,7 +224,7 @@ function FormPage() {
 
       <SiteHeader />
 
-      {ready && isTenmsAuthConfigured() && !user ? (
+      {ready && isAuthConfigured() && !user ? (
         <LoginGate />
       ) : checking ? (
         <section className="mx-auto max-w-md px-6 py-20 text-center">
@@ -480,12 +481,9 @@ function AlreadyGenerated({
 }
 
 function LoginGate() {
-  async function handleLogin() {
-    try {
-      await loginWithTenms();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "লগইন সম্পন্ন হয়নি।");
-    }
+  async function handleSuccess(response: AuthResponse) {
+    await auth.handleLoginSuccess(response);
+    notifyAuthChange();
   }
 
   return (
@@ -494,16 +492,16 @@ function LoginGate() {
       <p className="bn mt-3 text-[0.9375rem] text-text-2">
         তোমার তথ্য সংরক্ষণ করতে 10 Minute School অ্যাকাউন্ট দিয়ে লগইন করো।
       </p>
-      <button
-        type="button"
-        onClick={handleLogin}
-        className="bn mt-7 inline-flex items-center gap-3 rounded-full bg-brand-red px-7 py-4 text-base font-semibold text-primary-foreground transition hover:bg-brand-red-deep"
-      >
-        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-background">
-          <Logo variant="icon-color" height={18} />
-        </span>
-        Login with 10 Minute School
-      </button>
+      <div className="mt-7 flex justify-center">
+        <LoginButton
+          clientId={CLIENT_ID}
+          text="Login with 10 Minute School"
+          onSuccess={handleSuccess}
+          onError={(err) =>
+            toast.error(err instanceof Error ? err.message : "লগইন সম্পন্ন হয়নি।")
+          }
+        />
+      </div>
     </section>
   );
 }
