@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
+import { LogOut } from "lucide-react";
 import { useState } from "react";
 import { Logo } from "@/components/Logo";
 import { auth, notifyAuthChange, useAuthUser } from "@/lib/auth";
@@ -36,8 +37,9 @@ export function SiteHeader() {
             type="button"
             onClick={handleLogout}
             disabled={loggingOut}
-            className="bn shrink-0 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition hover:bg-cream disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-4 py-2 text-sm font-semibold text-text-1 transition hover:border-brand-red hover:text-brand-red disabled:opacity-60"
           >
+            <LogOut className="h-4 w-4" aria-hidden />
             {loggingOut ? "লগআউট..." : "Logout"}
           </button>
         ) : null}

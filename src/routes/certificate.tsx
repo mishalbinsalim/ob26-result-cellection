@@ -178,8 +178,8 @@ function CertificatePage() {
       <SiteHeader />
 
       <section className="mx-auto max-w-xl px-6 py-10 relative">
-        {search.view ? (
-          <div className="mb-6">
+        <div className="mb-6">
+          {search.view ? (
             <Link
               to="/gallery"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-text-secondary transition hover:text-primary"
@@ -187,9 +187,7 @@ function CertificatePage() {
               <ArrowLeft className="h-4 w-4" />
               Back to Gallery
             </Link>
-          </div>
-        ) : (
-          <div className="mb-6">
+          ) : (
             <Link
               to="/form"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-text-secondary transition hover:text-primary"
@@ -197,8 +195,8 @@ function CertificatePage() {
               <ArrowLeft className="h-4 w-4" />
               Back to Form
             </Link>
-          </div>
-        )}
+          )}
+        </div>
         <h1 className="bn mb-6 text-center text-2xl font-semibold">
           {search.view ? "তোমার বন্ধুদের সার্টিফিকেট" : "তোমার সার্টিফিকেট"}
         </h1>
@@ -226,9 +224,9 @@ function CertificatePage() {
             </button>
             <Link
               to="/gallery"
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-7 py-4 text-base font-semibold text-foreground transition hover:bg-cream"
+              className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-6 py-3.5 text-sm font-semibold text-text-1 transition hover:border-primary hover:bg-primary-container hover:text-on-primary-container"
             >
-              <Images className="h-5 w-5" aria-hidden />
+              <Images className="h-4 w-4" aria-hidden />
               Go to Certificate Gallery
             </Link>
           </div>

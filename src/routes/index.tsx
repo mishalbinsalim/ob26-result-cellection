@@ -212,8 +212,7 @@ function Home() {
             <div className="relative z-20">
               <h1 className="bn text-4xl leading-[1.25] font-bold tracking-tight sm:text-5xl">
                 তোমার ফলাফল
-                <br className="sm:hidden" />{" "}
-                জমা দাও,
+                <br className="sm:hidden" /> জমা দাও,
                 <br />
                 <span className="text-brand-red">সার্টিফিকেট সংগ্রহ করো!</span>
               </h1>
