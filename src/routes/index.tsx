@@ -211,7 +211,9 @@ function Home() {
           <div className="mt-6 grid items-center gap-16 lg:grid-cols-2 relative z-10">
             <div className="relative z-20">
               <h1 className="bn text-4xl leading-[1.25] font-bold tracking-tight sm:text-5xl">
-                তোমার ফলাফল জমা দাও,
+                তোমার ফলাফল
+                <br className="sm:hidden" />{" "}
+                জমা দাও,
                 <br />
                 <span className="text-brand-red">সার্টিফিকেট সংগ্রহ করো!</span>
               </h1>

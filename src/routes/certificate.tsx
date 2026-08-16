@@ -188,7 +188,17 @@ function CertificatePage() {
               Back to Gallery
             </Link>
           </div>
-        ) : null}
+        ) : (
+          <div className="mb-6">
+            <Link
+              to="/form"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-text-secondary transition hover:text-primary"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Back to Form
+            </Link>
+          </div>
+        )}
         <h1 className="bn mb-6 text-center text-2xl font-semibold">
           {search.view ? "তোমার বন্ধুদের সার্টিফিকেট" : "তোমার সার্টিফিকেট"}
         </h1>
@@ -206,7 +216,7 @@ function CertificatePage() {
           />
         </div>
         {!search.view ? (
-          <div className="mt-6 flex justify-center">
+          <div className="mt-6 flex flex-col items-center gap-3">
             <button
               onClick={downloadPdf}
               disabled={busy}
@@ -214,6 +224,13 @@ function CertificatePage() {
             >
               {busy ? "তৈরি হচ্ছে..." : "Download PDF"}
             </button>
+            <Link
+              to="/gallery"
+              className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-7 py-4 text-base font-semibold text-foreground transition hover:bg-cream"
+            >
+              <Images className="h-5 w-5" aria-hidden />
+              Go to Certificate Gallery
+            </Link>
           </div>
         ) : (
           <div className="mt-6 flex items-center justify-center gap-3">
