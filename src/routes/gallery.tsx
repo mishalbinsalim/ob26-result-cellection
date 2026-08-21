@@ -101,7 +101,7 @@ function GalleryPage() {
   const [visibleCount, setVisibleCount] = useState(24);
 
   useEffect(() => {
-    fetchSubmissionsFn({ data: { limit: 300 } })
+    fetchSubmissionsFn({ data: { limit: 10000 } })
       .then((data) => {
         if (data && data.length > 0) {
           setRows(data as Row[]);

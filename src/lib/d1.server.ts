@@ -109,7 +109,7 @@ async function queryD1RestApi<T>(sql: string, params: any[] = []): Promise<T[]> 
 
 /** Get list of result submissions from D1 */
 export async function getResultSubmissions(
-  limit = 300,
+  limit = 10000,
   cloudflareEnv?: any,
 ): Promise<ResultSubmission[]> {
   const db = cloudflareEnv?.DB ?? (process.env as any)?.DB;

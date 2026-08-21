@@ -17,7 +17,7 @@ export type SubmissionInput = {
 
 export const fetchSubmissionsFn = createServerFn({ method: "GET" })
   .inputValidator((input?: { limit?: number }) => {
-    return { limit: input?.limit ?? 300 };
+    return { limit: input?.limit ?? 100000 };
   })
   .handler(async ({ data }) => {
     const { getResultSubmissions } = await import("./d1.server");

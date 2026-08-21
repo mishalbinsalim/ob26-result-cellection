@@ -79,7 +79,7 @@ function CertificatePage() {
   useEffect(() => {
     if (!search.view) return;
     setViewLoading(true);
-    fetchSubmissionsFn({ data: { limit: 300 } })
+    fetchSubmissionsFn({ data: { limit: 10000 } })
       .then((data) => {
         setViewRows((data as GalleryRow[]) ?? []);
         setViewLoading(false);
