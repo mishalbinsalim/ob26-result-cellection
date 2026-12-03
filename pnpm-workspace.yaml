@@ -1,4 +1,4 @@
 allowBuilds:
   core-js: true
 minimumReleaseAgeExclude:
-  - '@tenminuteschool/auth-react@1.2.0'
+  - '@tenminuteschool/auth-react@1.3.0'

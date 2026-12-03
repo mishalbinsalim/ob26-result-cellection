@@ -24,8 +24,8 @@ importers:
         specifier: ^1.170.0
         version: 1.170.0(@tanstack/react-router@1.170.46(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(rolldown@1.3.4)(supports-color@7.2.0)(vite@8.4.1(@types/node@22.20.7)(jiti@2.7.0))
       '@tenminuteschool/auth-react':
-        specifier: ^1.2.0
-        version: 1.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^1.3.0
+        version: 1.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       aws4fetch:
         specifier: ^1.0.20
         version: 1.0.20
@@ -653,8 +653,8 @@ packages:
     resolution: {integrity: sha512-uhOeFyxLcU41HzvrxsGpiWdcMbScY1EDgbZ5K7DVRMYInbLYWAC0EA/kx9wXAoSM8q82bUG2hRl8+EAjE6XAbA==}
     engines: {node: '>=20.19'}
 
-  '@tenminuteschool/auth-react@1.2.0':
-    resolution: {integrity: sha512-7hozVt0BNtUQmDFpKsg39PejU9dp/90afqMY+Uj0utmfC3qlZcWH4LDJnDfjcNhtoEMIRsapO5SSXOE/0IiDhg==}
+  '@tenminuteschool/auth-react@1.3.0':
+    resolution: {integrity: sha512-x5/kY2RHCpcjqbFBSI6tkuyEIi1sKQdqgojuY1HO4Kv+RMFlHZaKJG57ttkzwNYoxkrKjqSg9Lma5BDpxu3Qfg==}
     engines: {node: '>=18'}
     peerDependencies:
       react: '>=16.8.0'
@@ -2347,7 +2347,7 @@ snapshots:
 
   '@tanstack/virtual-file-routes@1.162.0': {}
 
-  '@tenminuteschool/auth-react@1.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@tenminuteschool/auth-react@1.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     optionalDependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
