@@ -6,7 +6,7 @@ import { createServerFn } from "@tanstack/react-start";
  * is later saved in the database.
  */
 export const getResultCardUploadUrl = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     (input: {
       extension?: string;
       certificateName?: string;

@@ -16,7 +16,7 @@ export type SubmissionInput = {
 };
 
 export const fetchSubmissionsFn = createServerFn({ method: "GET" })
-  .inputValidator((input?: { limit?: number }) => {
+  .validator((input?: { limit?: number }) => {
     return { limit: input?.limit ?? 100000 };
   })
   .handler(async ({ data }) => {
@@ -25,7 +25,7 @@ export const fetchSubmissionsFn = createServerFn({ method: "GET" })
   });
 
 export const fetchSubmissionByUserFn = createServerFn({ method: "GET" })
-  .inputValidator((input: { external_user_id: string }) => {
+  .validator((input: { external_user_id: string }) => {
     if (!input?.external_user_id?.trim()) throw new Error("external_user_id is required");
     return { external_user_id: input.external_user_id.trim() };
   })
@@ -35,7 +35,7 @@ export const fetchSubmissionByUserFn = createServerFn({ method: "GET" })
   });
 
 export const submitResultFn = createServerFn({ method: "POST" })
-  .inputValidator((input: SubmissionInput) => {
+  .validator((input: SubmissionInput) => {
     if (!input?.certificate_name?.trim()) throw new Error("Certificate name is required");
     if (!input?.school_name?.trim()) throw new Error("School name is required");
     if (!input?.exam_name?.trim()) throw new Error("Exam name is required");
