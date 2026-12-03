@@ -10,6 +10,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { auth, notifyAuthChange } from "@/lib/auth";
 
 function NotFoundComponent() {
   return (
@@ -117,6 +118,14 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
+  // Auto-login when the 10MS app opens a page with ?token= / ?tenms_token=.
+  useEffect(() => {
+    auth
+      .handleTokenHandoff()
+      .then((session) => session && notifyAuthChange())
+      .catch((err) => console.error("[tenms] token handoff failed:", err));
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
